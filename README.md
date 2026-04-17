@@ -42,6 +42,21 @@ It simplifies money management using automation and a clean, user-friendly inter
 
 ---
 
+## ☁️ Deployment Instructions (Render)
+
+This application is built as a monolithic Flask app, meaning both the frontend (HTML/CSS/JS) and backend (Python/Flask) are hosted together. You do not need a separate frontend server.
+
+The project is already configured for deployment on [Render](https://render.com/) via the included `render.yaml` file.
+
+**Steps to deploy:**
+1. Create a Render account if you don't have one.
+2. Go to the Render Dashboard and click **New** -> **Blueprint**.
+3. Connect your GitHub repository containing this code.
+4. Render will automatically read the `render.yaml` file, provision the Web Service, install dependencies, and start the app using `gunicorn wsgi:app`.
+5. Your app will be live at the generated `.onrender.com` URL.
+
+---
+
 ## 🚀 Getting Started
 
 ### 1. Clone the Repository
