@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Career Intelligence System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Developer Career Intelligence System</h1>
+            <p>Brutally honest 360-degree audit of demonstrated skills vs claimed experience.</p>
+        </header>
+
+        <section class="input-section">
+            <form id="auditForm">
+                <div class="form-group">
+                    <label for="githubInput">GitHub Username or Repo URL:</label>
+                    <input type="text" id="githubInput" required placeholder="e.g., torvalds">
+                </div>
+                <div class="form-group">
+                    <label for="liveUrlInput">Live App URL (Optional for UI/UX Audit):</label>
+                    <input type="url" id="liveUrlInput" placeholder="https://my-live-app.com">
+                </div>
+                <button type="submit" id="auditBtn">Run Full Audit</button>
+            </form>
+            <div id="loading" class="hidden">Running 360 Audit... This may take a minute.</div>
+            <div id="errorMsg" class="error hidden"></div>
+        </section>
+
+        <section id="resultsSection" class="hidden">
+            <div class="summary-cards">
+                <div class="card">
+                    <h3>Demonstrated Level</h3>
+                    <div id="demoLevel" class="score-value">--</div>
+                </div>
+                <div class="card">
+                    <h3>Overall Score</h3>
+                    <div id="overallScore" class="score-value">--/10</div>
+                </div>
+                <div class="card">
+                    <h3>Market Fit</h3>
+                    <div id="marketFit" class="score-text">--</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tablink active" onclick="openTab(event, 'CodeAnalysis')">Code Analysis</button>
+                <button class="tablink" onclick="openTab(event, 'LiveAudit')">Live App Audit</button>
+                <button class="tablink" onclick="openTab(event, 'Feedback')">Specific Feedback</button>
+                <button class="tablink" onclick="openTab(event, 'Roadmap')">90-Day Roadmap</button>
+                <button class="tablink" onclick="openTab(event, 'Resume')">Rewritten Resume</button>
+            </div>
+
+            <div id="CodeAnalysis" class="tabcontent" style="display:block;">
+                <h2>GitHub Code Quality Analysis</h2>
+                <div class="grid-2">
+                    <div>
+                        <p><strong>Public Repos:</strong> <span id="pubRepos">--</span></p>
+                        <p><strong>Total Stars:</strong> <span id="totStars">--</span></p>
+                        <p><strong>Top Languages:</strong> <span id="topLangs">--</span></p>
+                    </div>
+                    <div>
+                        <p><strong>Modularity Score:</strong> <span id="modScore">--</span>/10</p>
+                        <p><strong>Test/Doc Score:</strong> <span id="testScore">--</span>/10</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="LiveAudit" class="tabcontent">
+                <h2>Automated Live App Audit</h2>
+                <div id="auditContent">
+                    <p>No live URL provided or audit not run yet.</p>
+                </div>
+            </div>
+
+            <div id="Feedback" class="tabcontent">
+                <h2>Actionable Feedback</h2>
+                <ul id="feedbackList"></ul>
+            </div>
+
+            <div id="Roadmap" class="tabcontent">
+                <h2>Personalized 90-Day Improvement Plan</h2>
+                <ul id="roadmapList" class="roadmap-list"></ul>
+            </div>
+
+            <div id="Resume" class="tabcontent">
+                <h2>Evidence-Based Resume Points</h2>
+                <button id="rewriteResumeBtn">Generate Resume Points</button>
+                <ul id="resumeList" class="mt-4"></ul>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
