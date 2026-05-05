@@ -51,10 +51,10 @@
     </nav>
 
     <div class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         <!-- Main Dashboard -->
         <div class="lg:col-span-2 space-y-6">
-            
+
             <!-- Stats Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="glass rounded-2xl p-6 shadow-sm">
@@ -172,7 +172,7 @@
 
                 <div class="p-4 border-t border-gray-200">
                     <div class="flex space-x-2">
-                        <input type="text" id="chatInput" placeholder="Ask about your finances..." 
+                        <input type="text" id="chatInput" placeholder="Ask about your finances..."
                             class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                             onkeypress="if(event.key==='Enter') sendMessage()">
                         <button onclick="sendMessage()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
@@ -276,21 +276,21 @@
         async function loadStats() {
             const res = await fetch('/api/stats');
             const data = await res.json();
-            
+
             document.getElementById('totalBalance').textContent = formatCurrency(data.total_balance);
             document.getElementById('monthlySpending').textContent = formatCurrency(data.monthly_spending);
             document.getElementById('budgetRemaining').textContent = formatCurrency(data.budget_remaining);
-            
+
             const budgetPct = Math.min(data.budget_used_pct, 100);
             document.getElementById('budgetProgress').style.width = budgetPct + '%';
             document.getElementById('budgetProgress').className = `h-2 rounded-full progress-bar ${budgetPct > 90 ? 'bg-red-600' : budgetPct > 70 ? 'bg-yellow-500' : 'bg-blue-600'}`;
-            
+
             const change = data.month_over_month_change;
-            document.getElementById('spendingTrend').innerHTML = change > 0 ? 
-                `<i class="fas fa-arrow-up"></i> +${change.toFixed(1)}%` : 
+            document.getElementById('spendingTrend').innerHTML = change > 0 ?
+                `<i class="fas fa-arrow-up"></i> +${change.toFixed(1)}%` :
                 `<i class="fas fa-arrow-down"></i> ${change.toFixed(1)}%`;
             document.getElementById('spendingTrend').className = change > 10 ? 'text-red-600 font-medium' : 'text-green-600 font-medium';
-            
+
             // Categories
             const catGrid = document.getElementById('categoryGrid');
             const sortedCats = Object.entries(data.category_spending).sort((a,b) => b[1]-a[1]);
@@ -316,13 +316,13 @@
         async function loadTransactions() {
             const res = await fetch('/api/transactions');
             const data = await res.json();
-            
+
             const list = document.getElementById('transactionsList');
             if (data.length === 0) {
                 list.innerHTML = '<p class="text-center text-gray-400 py-8">No transactions yet</p>';
                 return;
             }
-            
+
             list.innerHTML = data.slice(0, 10).map(t => {
                 const cat = categories[t.category] || categories.other;
                 const isExpense = t.type === 'expense';
@@ -353,29 +353,18 @@
         async function updateChart() {
             const ctx = document.getElementById('spendingChart').getContext('2d');
             if (currentChart) currentChart.destroy();
-            
+
             const res = await fetch('/api/stats');
             const data = await res.json();
-            
+
             let chartData, chartType, options;
-            
+
             if (currentChartType === 'weekly') {
-                // Generate last 7 days data
-                const labels = [];
-                const values = [];
-                for (let i = 6; i >= 0; i--) {
-                    const d = new Date();
-                    d.setDate(d.getDate() - i);
-                    labels.push(d.toLocaleDateString('en-IN', {weekday: 'short'}));
-                    // This is simplified - in real app, calculate actual daily totals
-                    values.push(Math.random() * 2000 + 500);
-                }
-                
                 chartData = {
-                    labels,
+                    labels: (data.weekly_data || []).map(d => d.date),
                     datasets: [{
                         label: 'Daily Spending (₹)',
-                        data: values,
+                        data: (data.weekly_data || []).map(d => d.amount),
                         backgroundColor: 'rgba(59, 130, 246, 0.8)',
                         borderRadius: 6
                     }]
@@ -386,10 +375,10 @@
                 };
             } else if (currentChartType === 'monthly') {
                 chartData = {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    labels: (data.monthly_data || []).map(d => d.month),
                     datasets: [{
                         label: 'Monthly Spending (₹)',
-                        data: [25000, 28000, 22000, 30000, 26000, data.monthly_spending],
+                        data: (data.monthly_data || []).map(d => d.amount),
                         borderColor: 'rgb(59, 130, 246)',
                         backgroundColor: 'rgba(59, 130, 246, 0.1)',
                         tension: 0.4,
@@ -412,7 +401,7 @@
                 chartType = 'doughnut';
                 options = { plugins: { legend: { position: 'bottom' } } };
             }
-            
+
             currentChart = new Chart(ctx, {
                 type: chartType,
                 data: chartData,
@@ -442,18 +431,18 @@
             const input = document.getElementById('chatInput');
             const message = input.value.trim();
             if (!message) return;
-            
+
             input.value = '';
             addChatMessage(message, 'user');
             showTyping();
-            
+
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({message})
             });
             const data = await res.json();
-            
+
             hideTyping();
             addChatMessage(data.response, 'ai');
         }
@@ -528,21 +517,21 @@
                 category: document.getElementById('transCategory').value,
                 date: document.getElementById('transDate').value
             };
-            
+
             await fetch('/api/transactions', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(data)
             });
-            
+
             closeAddModal();
             e.target.reset();
             document.getElementById('transDate').valueAsDate = new Date();
             loadDashboard();
-            
+
             // Notify AI about new transaction
             setTimeout(() => {
-                addChatMessage("📊 I've recorded your transaction! Your updated budget status shows you have ₹" + 
+                addChatMessage("📊 I've recorded your transaction! Your updated budget status shows you have ₹" +
                     document.getElementById('budgetRemaining').textContent + " remaining this month.", 'ai');
             }, 500);
         });
@@ -569,12 +558,12 @@
         function handleImport(e) {
             const file = e.target.files[0];
             if (!file) return;
-            
+
             const reader = new FileReader();
             reader.onload = function(event) {
                 const lines = event.target.result.split('\n').filter(l => l.trim());
                 const start = lines[0].toLowerCase().includes('date') ? 1 : 0;
-                
+
                 pendingImport = [];
                 for (let i = start; i < lines.length; i++) {
                     const cols = lines[i].split(',');
@@ -587,9 +576,9 @@
                         });
                     }
                 }
-                
+
                 document.getElementById('importCount').textContent = pendingImport.length;
-                document.getElementById('previewList').innerHTML = pendingImport.slice(0,5).map(t => 
+                document.getElementById('previewList').innerHTML = pendingImport.slice(0,5).map(t =>
                     `<div class="flex justify-between p-2 bg-gray-50 rounded"><span>${t.description}</span><span class="text-red-600">₹${t.amount}</span></div>`
                 ).join('');
                 if (pendingImport.length > 5) {
